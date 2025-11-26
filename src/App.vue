@@ -6,12 +6,29 @@ import MovieList from './components/MovieList.vue'
 import SearchBar from './components/SearchBar.vue'
 import MovieDetails from './components/MovieDetails.vue'
 import GenreFilter from './components/GenreFilter.vue'
+import CertificationFilter from './components/CertificationFilter.vue'
 
 const API_KEY = 'AQUÍ_TU_ACCESS_TOKEN_TMDB'
 const movies = ref([])
 const selectedMovie = ref(null)
 const favorites = ref(JSON.parse(localStorage.getItem('favorites') || '[]'))
 const genre = ref('')
+const certification = ref('')
+async function filterByCertification(cert) {
+  certification.value = cert
+  if (!cert) {
+    fetchPopular()
+    return
+  }
+  const res = await fetch(`https://api.themoviedb.org/3/discover/movie?certification_country=AR&certification=${cert}`, {
+    headers: {
+      Authorization: `Bearer ${API_KEY}`,
+      'Content-Type': 'application/json;charset=utf-8'
+    }
+  })
+  const data = await res.json()
+  movies.value = data.results
+}
 
 async function fetchPopular() {
   const res = await fetch('https://api.themoviedb.org/3/movie/popular', {
@@ -85,6 +102,7 @@ fetchPopular()
     <h1>Buscador de Películas</h1>
     <SearchBar :onSearch="searchMovies" />
     <GenreFilter :apiKey="API_KEY" @filter="filterByGenre" />
+    <CertificationFilter :apiKey="API_KEY" @filter="filterByCertification" />
     <MovieList :apiKey="API_KEY" v-if="!genre" @select="selectMovie" v-show="!selectedMovie" />
     <div v-else>
       <div class="movies">
