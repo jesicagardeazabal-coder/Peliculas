@@ -37,3 +37,4 @@ Aplicación web para buscar, filtrar y guardar películas favoritas usando la AP
 
 ## Créditos
 Desarrollado para la consigna de aplicación web de películas.
+# Peliculas
